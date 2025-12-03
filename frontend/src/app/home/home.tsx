@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { useAllPollTaskList } from "@/api/conversation";
+import ScrollContainer from "@/components/valuecell/scroll/scroll-container";
+import { HOME_STOCK_SHOW } from "@/constants/stock";
+import { agentSuggestions } from "@/mock/agent-data";
+import ChatInputArea from "../agent/components/chat-conversation/chat-input-area";
+import {
+  AgentSuggestionsList,
+  AgentTaskCards,
+  SparklineStockList,
+} from "./components";
+import { useSparklineStocks } from "./hooks/use-sparkline-stocks";
+
+function Home() {
+  const navigate = useNavigate();
+  const [inputValue, setInputValue] = useState<string>("");
+
+  const { data: allPollTaskList } = useAllPollTaskList();
+  const { sparklineStocks } = useSparklineStocks(HOME_STOCK_SHOW);
+
+  const handleAgentClick = (agentId: string) => {
+    navigate(`/agent/${agentId}`);
+  };
+
+  return (
+    <div className="flex h-full min-w-[800px] flex-col gap-3">
+      <SparklineStockList stocks={sparklineStocks} />
+
+      {allPollTaskList && allPollTaskList.length > 0 ? (
+        <section className="flex flex-1 flex-col items-center justify-between gap-4 overflow-hidden">
+          <ScrollContainer className="w-full">
+            <AgentTaskCards tasks={allPollTaskList} />
+          </ScrollContainer>
+
+          <ChatInputArea
+            className="w-full"
+            value={inputValue}
+            onChange={(value) => setInputValue(value)}
+            onSend={() =>
+              navigate("/agent/ValueCellAgent", {
+                state: {
+                  inputValue,
+                },
+              })
+            }
+          />
+        </section>
+      ) : (
+        <section className="flex w-full flex-1 flex-col items-center justify-center gap-10 overflow-hidden rounded-xl bg-card py-12 shadow-lg">
+          <div className="space-y-5 text-center">
+            <h1 className="font-bold text-5xl tracking-tight">
+              <span className="gradient-text">👋 Hello Investor!</span>
+            </h1>
+            <p className="text-muted-foreground text-lg font-medium">
+              Analyze and track the stock information you want to know
+            </p>
+          </div>
+
+          <ChatInputArea
+            className="w-3/4 max-w-[800px]"
+            value={inputValue}
+            onChange={(value) => setInputValue(value)}
+            onSend={() =>
+              navigate("/agent/ValueCellAgent", {
+                state: {
+                  inputValue,
+                },
+              })
+            }
+          />
+
+          <AgentSuggestionsList
+            suggestions={agentSuggestions.map((suggestion) => ({
+              ...suggestion,
+              onClick: () => handleAgentClick(suggestion.id),
+            }))}
+          />
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default Home;
